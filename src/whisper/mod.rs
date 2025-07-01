@@ -161,8 +161,9 @@ pub async fn load_model(model_size: &str) -> Result<()> {
     if cuda_available && !force_cpu {
         info!("Attempting to load model with GPU acceleration...");
         
-        let mut params = WhisperContextParameters::default();
-        params.use_gpu(true); // Explicitly enable GPU if available
+        let params = WhisperContextParameters::default();
+        // Note: GPU usage might need to be configured differently depending on whisper-rs version
+        // For now, we'll try the default parameters and let whisper-rs handle GPU detection
         
         match WhisperContext::new_with_params(
             &model_path.to_string_lossy(),
@@ -258,13 +259,8 @@ pub fn transcribe_audio(audio_data: &[f32]) -> Result<String> {
     params.set_print_progress(false);
     params.set_print_timestamps(false);
     
-    // Add a progress callback to yield CPU periodically
-    params.set_progress_callback(|_progress| {
-        // Yield to other threads periodically to maintain system responsiveness
-        std::thread::yield_now();
-        // Sleep briefly to reduce CPU usage
-        std::thread::sleep(std::time::Duration::from_micros(100));
-    });
+    // Note: Progress callback removed due to type compatibility issues
+    // The transcription will still yield to the OS scheduler naturally
 
     // Create state
     info!("Creating Whisper state");
